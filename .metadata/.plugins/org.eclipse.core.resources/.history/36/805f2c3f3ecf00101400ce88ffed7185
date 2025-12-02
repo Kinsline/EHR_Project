@@ -1,0 +1,103 @@
+package com.example.ehr.controllers;
+
+
+import com.example.ehr.model.Role;
+import com.example.ehr.model.User;
+import com.example.ehr.repository.UserRepository;
+import com.example.ehr.security.JwtTokenProvider;
+import com.example.ehr.service.TOTPService;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+
+
+import javax.crypto.SecretKey;
+import java.util.Map;
+import java.util.Set;
+
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+
+private final UserRepository userRepository;
+private final PasswordEncoder passwordEncoder;
+private final JwtTokenProvider jwtTokenProvider;
+private final TOTPService totpService;
+
+
+public AuthController(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenProvider jwtTokenProvider, TOTPService totpService) {
+this.userRepository = userRepository;
+this.passwordEncoder = passwordEncoder;
+this.jwtTokenProvider = jwtTokenProvider;
+this.totpService = totpService;
+}
+
+
+record LoginRequest(String username, String password, Integer mfaCode) {}
+
+
+@PostMapping("/login")
+public ResponseEntity<?> login(@RequestBody @Valid LoginRequest req) throws Exception {
+var userOpt = userRepository.findByUsername(req.username());
+if (userOpt.isEmpty()) return ResponseEntity.status(401).body(Map.of("error", "Invalid credentials"));
+
+
+var user = userOpt.get();
+if (!passwordEncoder.matches(req.password(), user.getPassword())) return ResponseEntity.status(401).body(Map.of("error", "Invalid credentials"));
+
+
+if (user.isMfaEnabled()) {
+if (req.mfaCode() == null) return ResponseEntity.status(401).body(Map.of("error", "MFA required"));
+SecretKey sk = new javax.crypto.spec.SecretKeySpec(java.util.Base64.getDecoder().decode(user.getMfaSecret()), "RAW");
+if (!totpService.validate(sk, req.mfaCode())) {
+return ResponseEntity.status(401).body(Map.of("error", "Invalid MFA code"));
+}
+}
+
+
+var token = jwtTokenProvider.createToken(user.getUsername(), user.getRoles().stream().map(Enum::name).collect(java.util.stream.Collectors.toSet()));
+return ResponseEntity.ok(Map.of("token", token));
+}
+
+
+record RegisterRequest(String username, String password, String fullName, Set<Role> roles) {}
+
+
+@PostMapping("/register")
+public ResponseEntity<?> register(@RequestBody @Valid RegisterRequest req) {
+if (userRepository.findByUsername(req.username()).isPresent()) {
+return ResponseEntity.badRequest().body(Map.of("error", "User exists"));
+}
+
+
+var user = User.builder()
+.username(req.username())
+.password(passwordEncoder.encode(req.password()))
+.fullName(req.fullName())
+.roles(req.roles())
+.mfaEnabled(false)
+.build();
+userRepository.save(user);
+return ResponseEntity.ok(Map.of("status", "created"));
+}
+
+
+@PostMapping("/mfa/setup/{username}")
+public ResponseEntity<?> mfaSetup(@PathVariable String username) throws Exception {
+var userOpt = userRepository.findByUsername(username);
+if (userOpt.isEmpty()) return ResponseEntity.badRequest().body(Map.of("error", "User not found"));
+var user = userOpt.get();
+SecretKey key = totpService.generateSecret();
+String secretB64 = java.util.Base64.getEncoder().encodeToString(key.getEncoded());
+user.setMfaSecret(secretB64);
+user.setMfaEnabled(true);
+userRepository.save(user);
+String otpUrl = totpService.getOtpAuthURL("EHR-Platform", user.getUsername(), key);
+return ResponseEntity.ok(Map.of("otpAuthUrl", otpUrl));
+}
+}

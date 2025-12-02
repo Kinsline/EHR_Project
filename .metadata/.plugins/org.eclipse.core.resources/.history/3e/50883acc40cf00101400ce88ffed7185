@@ -1,0 +1,50 @@
+package com.example.ehr.model;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.Type;
+import org.hibernate.envers.Audited;
+
+
+import java.util.Set;
+
+
+@Entity
+@Table(name = "users")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Audited
+public class User {
+@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;
+
+
+@Column(unique = true, nullable = false)
+private String username;
+
+
+@Column(nullable = false)
+private String password;
+
+
+private String fullName;
+
+
+private boolean mfaEnabled;
+
+
+@Convert(converter = com.example.ehr.util.AttributeEncryptor.class)
+private String mfaSecret;
+
+
+@ElementCollection(fetch = FetchType.EAGER)
+@Enumerated(EnumType.STRING)
+private Set<Role> roles;
+
+
+private String createdBy;
+}

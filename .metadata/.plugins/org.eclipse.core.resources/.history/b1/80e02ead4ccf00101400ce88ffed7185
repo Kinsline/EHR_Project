@@ -1,0 +1,55 @@
+package com.example.ehr.controller;
+
+import com.example.ehr.model.TelemedicineSession;
+import com.example.ehr.service.TelemedicineService;
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/telemedicine")
+@RequiredArgsConstructor
+public class TelemedicineController {
+
+    private final TelemedicineService telemedicineService;
+    
+    @Autowired
+    public TelemedicineController(TelemedicineService telemedicineService) {
+        this.telemedicineService = telemedicineService; // initialize final field
+    }
+
+    // Doctor creates a telemedicine session
+    @PostMapping("/start")
+    public ResponseEntity<?> startSession(@RequestParam Long doctorId,
+                                          @RequestParam Long patientId) {
+        return ResponseEntity.ok(telemedicineService.startSession(doctorId, patientId));
+    }
+
+    // Get session details by roomId
+    @GetMapping("/session/{roomId}")
+    public ResponseEntity<?> getSession(@PathVariable String roomId) {
+        return ResponseEntity.ok(telemedicineService.getSession(roomId));
+    }
+
+    // Patient joins session
+    @PostMapping("/join")
+    public ResponseEntity<?> joinSession(@RequestParam String roomId,
+                                         @RequestParam Long userId) {
+        return ResponseEntity.ok(telemedicineService.joinSession(roomId, userId));
+    }
+
+    // End session
+    @PostMapping("/end")
+    public ResponseEntity<?> endSession(@RequestParam String roomId) {
+        telemedicineService.endSession(roomId);
+        return ResponseEntity.ok("Session ended");
+    }
+
+    // Full session history for doctor/patient
+    @GetMapping("/history")
+    public ResponseEntity<?> sessionHistory(@RequestParam Long userId) {
+        return ResponseEntity.ok(telemedicineService.getHistory(userId));
+    }
+}

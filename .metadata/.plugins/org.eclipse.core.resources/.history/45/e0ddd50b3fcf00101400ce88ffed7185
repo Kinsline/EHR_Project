@@ -1,0 +1,61 @@
+package com.example.ehr.service;
+
+import com.eatthepath.otp.TimeBasedOneTimePasswordGenerator;
+import jakarta.xml.bind.DatatypeConverter;
+import org.springframework.stereotype.Service;
+
+
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Base64;
+
+
+@Service
+public class TOTPService {
+private final TimeBasedOneTimePasswordGenerator totp;
+
+
+public TOTPService() throws NoSuchAlgorithmException {
+this.totp = new TimeBasedOneTimePasswordGenerator(Duration.ofSeconds(30));
+}
+
+
+public SecretKey generateSecret() throws NoSuchAlgorithmException {
+KeyGenerator keyGenerator = KeyGenerator.getInstance(totp.getAlgorithm());
+keyGenerator.init(160);
+return keyGenerator.generateKey();
+}
+
+
+public String toBase32(SecretKey key) {
+return Base64.getEncoder().encodeToString(key.getEncoded());
+}
+
+
+public int generateTOTP(SecretKey key) throws Exception {
+return totp.generateOneTimePassword(key, Instant.now());
+}
+
+
+public boolean validate(SecretKey key, int code) throws Exception {
+return generateTOTP(key) == code;
+}
+
+
+public String getOtpAuthURL(String issuer, String accountName, SecretKey key) {
+String secret = toBase32(key);
+String otpAuth = String.format("otpauth://totp/%s:%s?secret=%s&issuer=%s&algorithm=%s&digits=6&period=30",
+urlEncode(issuer), urlEncode(accountName), urlEncode(secret), urlEncode(issuer), totp.getAlgorithm());
+return otpAuth;
+}
+
+
+private String urlEncode(String s) {
+return URLEncoder.encode(s, StandardCharsets.UTF_8);
+}
+}

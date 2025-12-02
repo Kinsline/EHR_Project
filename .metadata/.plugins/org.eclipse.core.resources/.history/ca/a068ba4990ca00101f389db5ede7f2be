@@ -1,0 +1,5 @@
+package com.example.ehr.model;
+
+public class User {
+
+}

@@ -1,0 +1,37 @@
+package com.example.ehr.controllers;
+
+import com.example.ehr.model.Prescription;
+import com.example.ehr.repository.PrescriptionRepository;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+
+@RestController
+@RequestMapping("/api/prescriptions")
+public class PrescriptionController {
+private final PrescriptionRepository repo;
+
+
+public PrescriptionController(PrescriptionRepository repo) { this.repo = repo; }
+
+
+@PreAuthorize("hasAnyAuthority('ROLE_DOCTOR','ROLE_ADMIN')")
+@PostMapping
+public ResponseEntity<?> create(@RequestBody Prescription p) {
+p.setIssuedAt(LocalDateTime.now());
+var saved = repo.save(p);
+return ResponseEntity.ok(saved);
+}
+
+
+@PreAuthorize("hasAnyAuthority('ROLE_PATIENT','ROLE_ADMIN')")
+@GetMapping("/patient/{patientId}")
+public ResponseEntity<List<Prescription>> byPatient(@PathVariable Long patientId) {
+return ResponseEntity.ok(repo.findByPatientId(patientId));
+}
+}

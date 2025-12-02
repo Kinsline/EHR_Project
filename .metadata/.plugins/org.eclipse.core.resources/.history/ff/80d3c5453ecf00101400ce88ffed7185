@@ -1,0 +1,48 @@
+package com.example.ehr.controllers;
+
+import com.example.ehr.model.PatientRecord;
+import com.example.ehr.repository.PatientRecordRepository;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+
+@RestController
+@RequestMapping("/api/records")
+public class PatientRecordController {
+
+
+private final PatientRecordRepository repo;
+
+
+public PatientRecordController(PatientRecordRepository repo) {
+this.repo = repo;
+}
+
+
+@PreAuthorize("hasAnyAuthority('ROLE_DOCTOR','ROLE_ADMIN')")
+@PostMapping
+public ResponseEntity<?> createOrUpdate(@RequestBody PatientRecord record) {
+record.setLastUpdated(LocalDateTime.now());
+var saved = repo.save(record);
+return ResponseEntity.ok(saved);
+}
+
+
+@PreAuthorize("hasAnyAuthority('ROLE_DOCTOR','ROLE_ADMIN','ROLE_PATIENT')")
+@GetMapping("/{patientId}")
+public ResponseEntity<?> getByPatient(@PathVariable Long patientId) {
+return ResponseEntity.of(repo.findByPatientId(patientId));
+}
+
+
+@PreAuthorize("hasAnyAuthority('ROLE_DOCTOR','ROLE_ADMIN')")
+@GetMapping
+public ResponseEntity<List<PatientRecord>> listAll() {
+return ResponseEntity.ok(repo.findAll());
+}
+}

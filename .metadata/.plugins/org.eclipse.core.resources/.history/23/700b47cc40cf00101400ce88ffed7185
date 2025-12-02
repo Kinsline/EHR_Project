@@ -1,0 +1,40 @@
+package com.example.ehr.model;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.envers.Audited;
+
+
+import java.time.LocalDateTime;
+
+
+@Entity
+@Table(name = "prescriptions")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Audited
+public class Prescription {
+@Id
+@GeneratedValue(strategy = GenerationType.IDENTITY)
+private Long id;
+
+
+private Long patientId;
+private Long doctorId;
+
+
+@Column(columnDefinition = "text")
+private String medication;
+private String dosage;
+
+
+@Column(columnDefinition = "text")
+private String directions;
+
+
+private LocalDateTime issuedAt;
+private String pharmacy;
+}

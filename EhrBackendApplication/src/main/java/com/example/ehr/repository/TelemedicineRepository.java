@@ -1,0 +1,13 @@
+package com.example.ehr.repository;
+
+import com.example.ehr.model.TelemedicineSession;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface TelemedicineRepository extends JpaRepository<TelemedicineSession, Long> {
+
+    List<TelemedicineSession> findByDoctorIdOrPatientId(Long doctorId, Long patientId);
+}

@@ -1,0 +1,34 @@
+package com.example.ehr.model;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "telemedicine_sessions")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class TelemedicineSession {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String roomId;
+    private Long doctorId;
+    private Long patientId;
+
+    private OffsetDateTime startTime;
+    private OffsetDateTime endTime;
+
+    private boolean active;
+
+    @ElementCollection
+    private List<Long> participants = new ArrayList<>();
+}

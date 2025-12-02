@@ -1,0 +1,18 @@
+package com.example.ehr.websocket;
+
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.messaging.handler.annotation.SendTo;
+import org.springframework.stereotype.Controller;
+
+
+@Controller
+public class SignalingController {
+
+
+@MessageMapping("/signal")
+@SendTo("/topic/signals")
+public String forward(@Payload String payload) {
+return payload;
+}
+}

@@ -1,0 +1,43 @@
+package com.example.ehr.controllers;
+
+import com.example.ehr.model.Appointment;
+import com.example.ehr.repository.AppointmentRepository;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+
+import java.util.List;
+
+
+@RestController
+@RequestMapping("/api/appointments")
+public class AppointmentController {
+private final AppointmentRepository repo;
+
+
+public AppointmentController(AppointmentRepository repo) { this.repo = repo; }
+
+
+@PreAuthorize("hasAnyAuthority('ROLE_PATIENT','ROLE_DOCTOR','ROLE_ADMIN')")
+@PostMapping
+public ResponseEntity<?> book(@RequestBody Appointment appointment) {
+appointment.setStatus("SCHEDULED");
+var saved = repo.save(appointment);
+return ResponseEntity.ok(saved);
+}
+
+
+@PreAuthorize("hasAnyAuthority('ROLE_DOCTOR','ROLE_ADMIN')")
+@GetMapping("/doctor/{doctorId}")
+public ResponseEntity<List<Appointment>> byDoctor(@PathVariable Long doctorId) {
+return ResponseEntity.ok(repo.findByDoctorId(doctorId));
+}
+
+
+@PreAuthorize("hasAnyAuthority('ROLE_PATIENT','ROLE_ADMIN')")
+@GetMapping("/patient/{patientId}")
+public ResponseEntity<List<Appointment>> byPatient(@PathVariable Long patientId) {
+return ResponseEntity.ok(repo.findByPatientId(patientId));
+}
+}

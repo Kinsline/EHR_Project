@@ -1,0 +1,5 @@
+package com.example.ehr.controller;
+
+public class DoctorController {
+
+}

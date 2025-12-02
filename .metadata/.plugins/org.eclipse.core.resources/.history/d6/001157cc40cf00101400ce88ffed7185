@@ -1,0 +1,32 @@
+package com.example.ehr.model;
+
+;          // JPA annotations
+import lombok.*;                      // Lombok
+  // Envers audit
+import java.time.OffsetDateTime;
+
+@Entity
+@Table(name = "appointments")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@Audited
+public class Appointment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private Long patientId;
+    private Long doctorId;
+
+    private OffsetDateTime startTime;
+    private OffsetDateTime endTime;
+
+    private String status;
+
+    @Column(columnDefinition = "text")
+    private String notes;
+}

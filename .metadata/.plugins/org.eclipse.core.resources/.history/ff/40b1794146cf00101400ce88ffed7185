@@ -1,0 +1,20 @@
+package com.example.ehr.model;
+
+@Entity
+@Table(name = "patients")
+@Data
+public class Patient {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+    private int age;
+    private String gender;
+    private String address;
+
+    @OneToOne
+    @JoinColumn(name = "user_id")
+    private User user;   // links to user login
+}

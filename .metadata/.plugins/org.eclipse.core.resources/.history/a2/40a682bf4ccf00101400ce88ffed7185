@@ -1,0 +1,79 @@
+package com.example.ehr.service;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+
+import com.example.ehr.model.Doctor;
+import com.example.ehr.model.Patient;
+import com.example.ehr.model.TelemedicineSession;
+import com.example.ehr.repository.TelemedicineRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class TelemedicineService {
+
+    private final TelemedicineRepository telemedicineRepository;
+    
+    public TelemedicineService(TelemedicineRepository telemedicineRepository) {
+        this.telemedicineRepository = telemedicineRepository;
+    }
+
+    // Start a new telemedicine session
+    public TelemedicineSession startSession(Doctor doctor, Patient patient) {
+        TelemedicineSession session = TelemedicineSession.builder()
+                .roomId(UUID.randomUUID().toString())
+                .doctor(doctor)
+                .patient(patient)
+                .startTime(OffsetDateTime.now())
+                .active(true)
+                .participants(new java.util.ArrayList<>())
+                .build();
+
+        return telemedicineRepository.save(session);
+    }
+
+    // Get session by room ID
+    public TelemedicineSession getSession(String roomId) {
+        return telemedicineRepository.findByRoomId(roomId)
+                .orElseThrow(() -> new RuntimeException("Telemedicine session not found"));
+    }
+
+    // Join session
+    public TelemedicineSession joinSession(String roomId, Long userId) {
+        TelemedicineSession session = getSession(roomId);
+
+        if (!session.isActive()) {
+            throw new RuntimeException("Session already ended");
+        }
+
+        if (!session.getParticipants().contains(userId)) {
+            session.getParticipants().add(userId);
+        }
+
+        return telemedicineRepository.save(session);
+    }
+
+    // End session
+    public void endSession(String roomId) {
+        TelemedicineSession session = getSession(roomId);
+
+        if (!session.isActive()) {
+            throw new RuntimeException("Session already ended");
+        }
+
+        session.setActive(false);
+        session.setEndTime(OffsetDateTime.now());
+
+        telemedicineRepository.save(session);
+    }
+
+    // Get history of sessions for a user
+    public List<TelemedicineSession> getHistory(Long userId) {
+        return telemedicineRepository.findByDoctorIdOrPatientId(userId, userId);
+    }
+}

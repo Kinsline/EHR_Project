@@ -1,0 +1,44 @@
+package com.example.ehr.service;
+
+import com.example.ehr.model.Patient;
+import com.example.ehr.repository.PatientRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class PatientService {
+
+    private final PatientRepository patientRepository;
+
+    public Patient create(Patient patient) {
+        return patientRepository.save(patient);
+    }
+
+    public Patient get(Long id) {
+        return patientRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Patient not found"));
+    }
+
+    public List<Patient> getAll() {
+        return patientRepository.findAll();
+    }
+
+    public Patient update(Long id, Patient updated) {
+        Patient patient = get(id);
+
+        patient.setName(updated.getName());
+        patient.setAge(updated.getAge());
+        patient.setGender(updated.getGender());
+        patient.setAddress(updated.getAddress());
+        patient.setContact(updated.getContact());
+
+        return patientRepository.save(patient);
+    }
+
+    public void delete(Long id) {
+        patientRepository.deleteById(id);
+    }
+}

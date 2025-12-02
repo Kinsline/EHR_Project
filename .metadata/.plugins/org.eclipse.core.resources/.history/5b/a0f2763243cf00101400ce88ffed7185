@@ -1,0 +1,5 @@
+package com.example.ehr.service;
+
+public class UserService {
+
+}

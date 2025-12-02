@@ -1,0 +1,23 @@
+package com.example.ehr.model;
+
+@Entity
+@Table(name = "medical_records")
+@Data
+public class MedicalRecord {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String diagnosis;
+    private String medications;
+
+    @Column(columnDefinition = "TEXT")
+    private String labResults;
+
+    private LocalDate recordDate;
+
+    @ManyToOne
+    @JoinColumn(name = "patient_id")
+    private Patient patient;
+}
